@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -61,8 +62,25 @@ public class SubmissionController {
             return ResponseEntity.status(409).body(Map.of("error", "Cet étudiant a déjà soumis cet exercice"));
         }
 
-        LocalDate deadline = ((java.sql.Date) exercises.get(0).get("deadline")).toLocalDate();
+        Map<String, Object> exercise = exercises.get(0);
+        LocalDate deadline = exercise.get("deadline") == null ? null : ((java.sql.Date) exercise.get("deadline")).toLocalDate();
         LocalDateTime now = LocalDateTime.now();
+        Number durationMinutes = (Number) exercise.get("duration_minutes");
+        if (durationMinutes != null) {
+            List<Map<String, Object>> starts = jdbcTemplate.queryForList(
+                    "SELECT started_at FROM exercise_start WHERE exercise_id = ? AND student_id = ?", id, studentId);
+            if (starts.isEmpty()) {
+                return ResponseEntity.unprocessableEntity().body(Map.of("error", "L'étudiant doit démarrer l'exercice avant de soumettre"));
+            }
+            LocalDateTime startedAt = ((Timestamp) starts.get(0).get("started_at")).toLocalDateTime();
+            long elapsedSeconds = Duration.between(startedAt, now).getSeconds();
+            if (elapsedSeconds > durationMinutes.longValue() * 60) {
+                return ResponseEntity.unprocessableEntity().body(Map.of(
+                        "error", "La durée de l'exercice est écoulée",
+                        "durationMinutes", durationMinutes,
+                        "elapsedSeconds", elapsedSeconds));
+            }
+        }
         boolean late = Grading.isLate(deadline, now);
 
         jdbcTemplate.update(
@@ -87,7 +105,7 @@ public class SubmissionController {
             return ResponseEntity.status(404).body(Map.of("error", "Soumission introuvable"));
         }
         Map<String, Object> row = rows.get(0);
-        LocalDate deadline = ((java.sql.Date) row.get("deadline")).toLocalDate();
+        LocalDate deadline = row.get("deadline") == null ? null : ((java.sql.Date) row.get("deadline")).toLocalDate();
         LocalDateTime submittedAt = ((Timestamp) row.get("submitted_at")).toLocalDateTime();
 
         Map<String, Object> result = new HashMap<>();

@@ -16,8 +16,11 @@ public final class Grading {
 
     /** The complete deadline day is on time; lateness starts after midnight of the next day. */
     public static Duration lateness(LocalDate deadline, LocalDateTime submittedAt) {
-        Objects.requireNonNull(deadline, "deadline must not be null");
         Objects.requireNonNull(submittedAt, "submittedAt must not be null");
+
+        if (deadline == null) {
+            return Duration.ZERO;
+        }
 
         LocalDateTime limit = deadline.plusDays(1).atStartOfDay();
         return submittedAt.isAfter(limit)

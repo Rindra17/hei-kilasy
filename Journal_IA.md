@@ -83,4 +83,13 @@ Change: updated `SubmissionControllerNotificationTest` to expect HTTP 200 for em
 - Added simulated and failing SMS providers selected through configuration.
 - Ensured email and SMS failures are logged without preventing successful grade posting.
 - Updated controller tests to verify HTTP 200 responses despite notification failures.
-- Maven verification remains blocked by the local `.m2` repository lock.
+
+## Change: timed exercises
+
+### Exchange 8 — 2026-12-01 11:26 EAT
+
+Request: “Create `POST /exercises/{id}/start`, enforce exercise durations, preserve deadline penalties, and report time spent.”
+Proposal: persist one start timestamp per student and exercise, add an optional duration in minutes and nullable deadline, reject expired timed submissions with HTTP 422, and expose `timeSpentSeconds` in student grade reports.
+Decision: approved and implemented.
+Why: the start timestamp must survive application restarts and belong to the student’s exercise attempt; existing untimed exercises continue through the previous submission path.
+Verification: Maven verification was attempted, but the local `.m2` named-lock error prevented Maven from starting. Focused tests were added for timer creation, expired submissions, and duration-only grading.

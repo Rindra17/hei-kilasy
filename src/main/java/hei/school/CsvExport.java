@@ -34,7 +34,7 @@ public class CsvExport {
         csv.append("reference;etudiant;email;promotion;exercice;echeance;soumis_le;en_retard;note_sur_20\n");
         for (Map<String, Object> row : rows) {
             String note = "";
-            LocalDate deadline = ((Date) row.get("deadline")).toLocalDate();
+            LocalDate deadline = row.get("deadline") == null ? null : ((Date) row.get("deadline")).toLocalDate();
             LocalDateTime submittedAt = ((Timestamp) row.get("submitted_at")).toLocalDateTime();
             boolean late = Grading.isLate(deadline, submittedAt);
             if (row.get("raw_points") != null) {

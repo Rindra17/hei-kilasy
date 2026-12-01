@@ -34,6 +34,14 @@ class GradingTest {
         assertGrade("8", LocalDateTime.of(2026, 11, 19, 0, 0));
     }
 
+    @Test
+    void exerciseWithoutDeadlineHasNoLatePenalty() {
+        BigDecimal actual = Grading.finalGrade(
+                RAW_POINTS, MAX_POINTS, null, LocalDateTime.of(2026, 11, 19, 0, 0));
+
+        assertEquals(0, new BigDecimal("16").compareTo(actual));
+    }
+
     private void assertGrade(String expected, LocalDateTime submittedAt) {
         BigDecimal actual = Grading.finalGrade(
                 RAW_POINTS,
